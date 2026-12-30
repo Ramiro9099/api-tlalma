@@ -51,6 +51,17 @@ export async function login({ usuario, password }) {
     throw new AppError("Credenciales inválidas", 401);
   }
 
+  await authRepository.updateLastSeen(user.id);
+
   const token = signToken(user);
   return { token, user: publicUser(user) };
+}
+
+export async function heartbeat(userId) {
+  await authRepository.updateLastSeen(userId);
+  return { ok: true };
+}
+
+export async function getUsersStatus() {
+  return authRepository.findAllUsersStatus();
 }
